@@ -1,6 +1,7 @@
 """Garden advice app.
 
-Gives gardening tips based on the season and the type of plant.
+Asks the user for the season and the type of plant, then gives gardening
+tips and recommends plants that grow well in that season.
 """
 
 # Advice is stored in dictionaries, so new seasons and plants can be
@@ -19,6 +20,14 @@ PLANT_ADVICE = {
     "succulent": "Water sparingly and give it plenty of sun.",
 }
 
+# Plants that grow well in each season.
+SEASON_RECOMMENDATIONS = {
+    "summer": ["sunflowers", "tomatoes", "basil"],
+    "winter": ["pansies", "spinach", "garlic"],
+    "spring": ["daisies", "lettuce", "peas"],
+    "autumn": ["chrysanthemums", "carrots", "kale"],
+}
+
 
 def get_season_advice(season):
     """Return the advice for a season, or a default message."""
@@ -30,17 +39,37 @@ def get_plant_advice(plant_type):
     return PLANT_ADVICE.get(plant_type, "No advice for this type of plant.")
 
 
+def recommend_plants(season):
+    """Return a sentence recommending plants for the season."""
+    plants = SEASON_RECOMMENDATIONS.get(season)
+    if not plants:
+        return "No plant recommendations for this season."
+    return "Good plants to grow in " + season + ": " + ", ".join(plants) + "."
+
+
 def build_advice(season, plant_type):
-    """Combine the season and plant advice into one message."""
-    return get_season_advice(season) + "\n" + get_plant_advice(plant_type)
+    """Combine the season advice, plant advice and recommendations."""
+    return "\n".join([
+        get_season_advice(season),
+        get_plant_advice(plant_type),
+        recommend_plants(season),
+    ])
+
+
+def ask(prompt, options):
+    """Ask the user a question and return a cleaned-up answer.
+
+    The answer is lower-cased and trimmed so "Summer " matches "summer".
+    The valid options are shown to help the user.
+    """
+    return input(prompt + " (" + "/".join(options) + "): ").strip().lower()
 
 
 def main():
-    # Hardcoded values for the season and plant type.
-    # TODO: Replace with input() to allow user interaction.
-    season = "summer"
-    plant_type = "flower"
-
+    """Ask for the season and plant type, then print the advice."""
+    season = ask("Which season is it?", SEASON_ADVICE)
+    plant_type = ask("What type of plant are you growing?", PLANT_ADVICE)
+    print()
     print(build_advice(season, plant_type))
 
 
